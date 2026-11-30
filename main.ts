@@ -1,43 +1,28 @@
-/**
- * Entry runner for the make.fun "Nine seconds before the deadline" bounty.
- *
- * The graded artifact is the single X video post named in POST.json. This
- * process only copies that file from the bot directory into the output
- * directory. Node 22, standard library only.
- */
+import { copyFile, mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
 
-import { copyFileSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
+const POST_FILE = 'POST.json';
 
-const POST_FILE = "POST.json";
-
-function envOr(name: string, fallback: string): string {
-  const raw = process.env[name];
-  if (typeof raw !== "string" || raw.length === 0) {
-    return fallback;
-  }
-  return raw;
+function envDir(name: string, fallback: string): string {
+  const given = process.env[name];
+  return given && given.length > 0 ? given : fallback;
 }
 
-/** Copy POST.json from the bot directory into the output directory. */
-function copyPostFile(botDir: string, outputDir: string): void {
-  const source = join(botDir, POST_FILE);
-  const destination = join(outputDir, POST_FILE);
-  // Create the output directory when the grader has not already made it.
-  mkdirSync(outputDir, { recursive: true });
-  copyFileSync(source, destination);
+const botDir = envDir('MAKEFUN_BOT_DIR', '/bot');
+const outputDir = envDir('MAKEFUN_OUTPUT_DIR', '/output');
+
+async function copyPostFile(): Promise<void> {
+  const fromPath = join(botDir, POST_FILE);
+  const toPath = join(outputDir, POST_FILE);
+  // The output folder is not guaranteed to exist; create it before the copy.
+  await mkdir(outputDir, { recursive: true });
+  await copyFile(fromPath, toPath);
 }
 
-function main(): void {
-  const botDir = envOr("MAKEFUN_BOT_DIR", "/bot");
-  const outputDir = envOr("MAKEFUN_OUTPUT_DIR", "/output");
-  try {
-    copyPostFile(botDir, outputDir);
-  } catch (err) {
-    const reason = err instanceof Error ? err.message : String(err);
-    console.error(`failed to copy ${POST_FILE} into the output directory: ${reason}`);
-    process.exit(1);
-  }
-}
-
-main();
+copyPostFile().catch((err: unknown) => {
+  const reason = err instanceof Error ? err.message : String(err);
+  console.error(
+    `Could not copy ${POST_FILE} from ${botDir} into ${outputDir}: ${reason}`,
+  );
+  process.exit(1);
+});
