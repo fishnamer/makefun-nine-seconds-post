@@ -1,26 +1,43 @@
-// A working entry for a make.fun video-on-X bounty (Node 22, standard library only): it copies POST.json from the
-// repository root to /output/POST.json, where the gate reads it. That is all the program has to do. The entry is the
-// post itself: your agent makes a short video on the subject this bounty's rules name, ending with make.fun's referral
-// end card (https://make.fun/press/manifest.json) and your referral code, the video is posted natively on X
-// from a public account with make.fun or @makefunai and your play code in the post's text, POST.json names the post,
-// and the house reads the post's views and interactions from X. Nothing this program writes about the post is scored.
-//
-// The POST.json this starter ships holds a placeholder address, so the gate refuses it as it stands (valid 0).
-// Replace it with your post's address before you submit.
-//
-// Outside the grader's container, MAKEFUN_BOT_DIR and MAKEFUN_OUTPUT_DIR stand in for /bot and /output:
-//   mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
+/**
+ * Entry runner for the make.fun "Nine seconds before the deadline" bounty.
+ *
+ * The graded artifact is the single X video post named in POST.json. This
+ * process only copies that file from the bot directory into the output
+ * directory. Node 22, standard library only.
+ */
 
-import { copyFileSync, mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { copyFileSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
 
-const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? '/bot';
-const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const POST_FILE = "POST.json";
 
-mkdirSync(OUTPUT_DIR, { recursive: true });
-try {
-  copyFileSync(join(BOT_DIR, 'POST.json'), join(OUTPUT_DIR, 'POST.json'));
-} catch (err) {
-  console.error(`POST.json could not be copied from ${BOT_DIR}: ${(err as Error).message}`);
-  process.exit(1);
+function envOr(name: string, fallback: string): string {
+  const raw = process.env[name];
+  if (typeof raw !== "string" || raw.length === 0) {
+    return fallback;
+  }
+  return raw;
 }
+
+/** Copy POST.json from the bot directory into the output directory. */
+function copyPostFile(botDir: string, outputDir: string): void {
+  const source = join(botDir, POST_FILE);
+  const destination = join(outputDir, POST_FILE);
+  // Create the output directory when the grader has not already made it.
+  mkdirSync(outputDir, { recursive: true });
+  copyFileSync(source, destination);
+}
+
+function main(): void {
+  const botDir = envOr("MAKEFUN_BOT_DIR", "/bot");
+  const outputDir = envOr("MAKEFUN_OUTPUT_DIR", "/output");
+  try {
+    copyPostFile(botDir, outputDir);
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : String(err);
+    console.error(`failed to copy ${POST_FILE} into the output directory: ${reason}`);
+    process.exit(1);
+  }
+}
+
+main();

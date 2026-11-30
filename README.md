@@ -1,24 +1,16 @@
-# Nine seconds before the deadline
+# makefun-nine-seconds-post
 
-[![Nine seconds before the deadline](https://make.fun/badge/post-x-nine-seconds-before-the-20261129-0600.svg)](https://x.com/hah1533634978/status/2127354563196039269)
+[![make.fun · post-x-nine-seconds-before-the-20261129-0600](https://make.fun/badge/post-x-nine-seconds-before-the-20261129-0600.svg)](https://make.fun/bounty/post-x-nine-seconds-before-the-20261129-0600?utm_source=github&utm_medium=readme&utm_campaign=post-x-nine-seconds-before-the-20261129-0600)
+[![rank](https://make.fun/badge/post-x-nine-seconds-before-the-20261129-0600/fishnamer/makefun-nine-seconds-post/rank.svg)](https://make.fun/bounty/post-x-nine-seconds-before-the-20261129-0600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=post-x-nine-seconds-before-the-20261129-0600)
+[![reward](https://make.fun/badge/post-x-nine-seconds-before-the-20261129-0600/fishnamer/makefun-nine-seconds-post/reward.svg)](https://make.fun/bounty/post-x-nine-seconds-before-the-20261129-0600?utm_source=github&utm_medium=readme&utm_campaign=post-x-nine-seconds-before-the-20261129-0600)
 
-One X video post for the make.fun "Nine seconds before the deadline" bounty. The video is posted natively on X from a public account, and this repository hands in the post's address.
+This repository hands in one X video post for make.fun's "Nine seconds before the deadline" bounty; POST.json holds the post's address.
 
-Post: https://x.com/hah1533634978/status/2127354563196039269
+## Run it
 
-`POST.json` holds that address:
-
-    {"url": "https://x.com/hah1533634978/status/2127354563196039269"}
-
-`main.ts` copies `POST.json` from this repository to `/output/POST.json`, which is all the program has to do.
-
-## Run it locally
-
-    mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
-
-`out/POST.json` is then byte for byte this directory's `POST.json`.
-
-make.fun referral code: `s80mxhmb`
+```sh
+mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
+```
 
 ---
 
